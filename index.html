@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0B0B0F" />
+  <title>D’LUMARI — Moda Feminina</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              pink: 'var(--client-accent, #DB2777)',
+              rose: 'var(--client-accent, #EC4899)',
+              blush: '#FDF2F8',
+              petal: '#FCE7F3',
+              deep: '#9D174D',
+              ink: '#0B0B0F',
+              charcoal: '#18181B',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    :root { --client-accent: #DB2777; }
+    html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #FFFFFF; color: #0B0B0F; overflow-x: hidden; }
+    .font-editorial { font-family: 'Cormorant Garamond', Georgia, serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .glass-header { background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(14px); }
+    .accent-bg { background-color: var(--client-accent); }
+    .accent-text { color: var(--client-accent); }
+    .accent-border { border-color: var(--client-accent); }
+    .sheet-backdrop { opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
+    .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+    @keyframes pulseDot { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.45); opacity: 0.45; } }
+    .status-pulse { animation: pulseDot 2s infinite ease-in-out; }
+    .track-progress-fill { transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+  </style>
+</head>
+<body class="bg-white text-brand-ink antialiased">
+
+  <!-- MENU LATERAL ESQUERDO (DESKTOP) -->
+  <aside id="left-sidebar" class="fixed left-3 top-1/2 -translate-y-1/2 z-40 hidden lg:flex flex-col gap-1.5 bg-white/95 backdrop-blur border border-zinc-200 rounded-3xl p-2.5 shadow-xl w-48 max-h-[88vh] overflow-y-auto no-scrollbar">
+    <div class="flex items-center justify-between px-2 pt-1">
+      <p class="text-[10px] font-extrabold uppercase tracking-widest text-zinc-400">Menu da Loja</p>
+      <button id="hide-sidebar-btn" type="button" class="w-6 h-6 rounded-full bg-zinc-100 hover:bg-zinc-200 text-[10px] font-bold flex items-center justify-center" title="Esconder menu">✕</button>
+    </div>
+
+    <a href="#topo" class="flex items-center gap-2.5 px-3 py-2 rounded-2xl text-xs font-bold hover:bg-brand-blush hover:accent-text transition">
+      <span>🏠</span><span>Início</span>
+    </a>
+    <a href="#colecao" class="flex items-center gap-2.5 px-3 py-2 rounded-2xl text-xs font-bold hover:bg-brand-blush hover:accent-text transition">
+      <span>🛍️</span><span>Coleção</span>
+    </a>
+    <button id="side-cart-btn" type="button" class="flex items-center justify-between gap-2 px-3 py-2 rounded-2xl text-xs font-bold hover:bg-brand-blush hover:accent-text transition text-left">
+      <span class="flex items-center gap-2.5"><span>🛒</span><span>Carrinho</span></span>
+      <span id="side-cart-count" class="min-w-[20px] h-5 px-1.5 rounded-full accent-bg text-white text-[10px] font-extrabold flex items-center justify-center">0</span>
+    </button>
+
+    <div class="border-t border-zinc-100 my-1"></div>
+    <p class="text-[10px] font-extrabold uppercase tracking-widest text-zinc-400 px-3">Meus Pedidos</p>
+
+    <button id="side-active-orders-btn" type="button" class="flex items-center justify-between gap-2 px-3 py-2 rounded-2xl text-xs font-bold hover:bg-brand-blush hover:accent-text transition text-left">
+      <span class="flex items-center gap-2.5"><span>🕒</span><span>Pedidos</span></span>
+      <span id="side-active-count" class="min-w-[20px] h-5 px-1.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold flex items-center justify-center">0</span>
+    </button>
+    <button id="side-finished-orders-btn" type="button" class="flex items-center justify-between gap-2 px-3 py-2 rounded-2xl text-xs font-bold hover:bg-brand-blush hover:accent-text transition text-left">
+      <span class="flex items-center gap-2.5"><span>✅</span><span>Finalizados</span></span>
+      <span id="side-finished-count" class="min-w-[20px] h-5 px-1.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold flex items-center justify-center">0</span>
+    </button>
+    <button id="side-canceled-orders-btn" type="button" class="flex items-center justify-between gap-2 px-3 py-2 rounded-2xl text-xs font-bold hover:bg-rose-50 hover:text-rose-700 transition text-left">
+      <span class="flex items-center gap-2.5"><span>❌</span><span>Cancelamentos</span></span>
+      <span id="side-canceled-count" class="min-w-[20px] h-5 px-1.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-extrabold flex items-center justify-center">0</span>
+    </button>
+    <button id="side-track-btn" type="button" class="flex items-center gap-2.5 px-3 py-2 rounded-2xl text-xs font-bold hover:bg-brand-blush hover:accent-text transition text-left">
+      <span>📦</span><span>Rastreamento</span>
+    </button>
+
+    <div class="border-t border-zinc-100 my-1"></div>
+    <p class="text-[10px] font-extrabold uppercase tracking-widest text-zinc-400 px-3">Mais</p>
+
+    <button id="side-coupons-btn" type="button" class="flex items-center gap-2.5 px-3 py-2 rounded-2xl text-xs font-bold hover:bg-brand-blush hover:accent-text transition text-left">
+      <span>🎟️</span><span>Cupons</span>
+    </button>
+    <a href="#sobre" class="flex items-center gap-2.5 px-3 py-2 rounded-2xl text-xs font-bold hover:bg-brand-blush hover:accent-text transition">
+      <span>ℹ️</span><span>Sobre a Loja</span>
+    </a>
+    <a id="side-whatsapp-link" href="#" target="_blank" rel="noopener" class="flex items-center gap-2.5 px-3 py-2 rounded-2xl text-xs font-bold text-emerald-700 hover:bg-emerald-50 transition">
+      <span>💬</span><span>Suporte</span>
+    </a>
+  </aside>
+
+  <!-- DRAWER MENU LATERAL (CELULAR / TABLET) -->
+  <div id="mobile-menu-drawer" class="sheet-backdrop fixed inset-0 z-50 bg-black/60 flex justify-start">
+    <div class="bg-white w-72 h-full p-5 flex flex-col gap-2 shadow-2xl overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-zinc-200 mb-1">
+        <span class="font-editorial text-2xl font-bold">Menu da Loja</span>
+        <button id="mobile-menu-close" type="button" class="w-8 h-8 rounded-full bg-zinc-100 font-bold text-xs">✕</button>
+      </div>
+      <a href="#topo" class="mob-nav-link flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-zinc-50 text-xs font-bold"><span>🏠</span><span>Início</span></a>
+      <a href="#colecao" class="mob-nav-link flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-zinc-50 text-xs font-bold"><span>🛍️</span><span>Coleção</span></a>
+      <button id="mob-cart-btn" type="button" class="flex items-center justify-between px-4 py-2.5 rounded-2xl bg-zinc-50 text-xs font-bold">
+        <span class="flex items-center gap-3"><span>🛒</span><span>Carrinho</span></span>
+        <span id="mob-cart-count" class="px-2 py-0.5 rounded-full accent-bg text-white text-[10px]">0</span>
+      </button>
+      <button id="mob-active-orders-btn" type="button" class="flex items-center justify-between px-4 py-2.5 rounded-2xl bg-zinc-50 text-xs font-bold">
+        <span class="flex items-center gap-3"><span>🕒</span><span>Pedidos</span></span>
+        <span id="mob-active-count" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px]">0</span>
+      </button>
+      <button id="mob-finished-orders-btn" type="button" class="flex items-center justify-between px-4 py-2.5 rounded-2xl bg-zinc-50 text-xs font-bold">
+        <span class="flex items-center gap-3"><span>✅</span><span>Finalizados</span></span>
+        <span id="mob-finished-count" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px]">0</span>
+      </button>
+      <button id="mob-canceled-orders-btn" type="button" class="flex items-center justify-between px-4 py-2.5 rounded-2xl bg-rose-50 text-rose-700 text-xs font-bold">
+        <span class="flex items-center gap-3"><span>❌</span><span>Cancelamentos</span></span>
+        <span id="mob-canceled-count" class="px-2 py-0.5 rounded-full bg-rose-200 text-rose-800 text-[10px]">0</span>
+      </button>
+      <button id="mob-track-btn" type="button" class="flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-zinc-50 text-xs font-bold"><span>📦</span><span>Rastreamento</span></button>
+      <button id="mob-coupons-btn" type="button" class="flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-zinc-50 text-xs font-bold"><span>🎟️</span><span>Cupons</span></button>
+      <a href="#sobre" class="mob-nav-link flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-zinc-50 text-xs font-bold"><span>ℹ️</span><span>Sobre a Loja</span></a>
+      <a id="mob-whatsapp-link" href="#" target="_blank" rel="noopener" class="flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-emerald-50 text-emerald-700 text-xs font-bold"><span>💬</span><span>Suporte WhatsApp</span></a>
+    </div>
+  </div>
+
+  <!-- FAIXA DE ANÚNCIO -->
+  <div id="announcement-bar" class="bg-brand-ink text-white text-[11px] sm:text-xs font-medium py-2 px-4 text-center border-b border-white/10">
+    <span id="announcement-text">Frete grátis em Aracaju acima de R$ 249,00 • Use DLUMARI10 e ganhe 10% OFF</span>
+  </div>
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-30 glass-header border-b border-zinc-200/80">
+    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <button id="toggle-sidebar-btn" type="button" class="w-9 h-9 rounded-full border border-zinc-200 hover:border-pink-400 flex items-center justify-center text-sm font-bold shrink-0 transition" title="Mostrar / Esconder Menu" aria-label="Mostrar ou Esconder Menu">☰</button>
+
+        <a href="#topo" class="flex items-center gap-2.5 min-w-0">
+          <div id="header-avatar" class="w-10 h-10 rounded-full bg-brand-ink border-2 accent-border overflow-hidden flex items-center justify-center shrink-0">
+            <span class="font-editorial text-lg font-semibold text-white">DL</span>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span id="header-brand-name" class="font-editorial text-xl sm:text-2xl font-bold tracking-[0.06em] leading-none truncate">D’LUMARI</span>
+              <span id="header-store-pill" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 inline-flex items-center gap-1 shrink-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 status-pulse"></span>ABERTA
+              </span>
+            </div>
+            <p id="header-tagline" class="text-[10px] sm:text-[11px] text-zinc-500 truncate mt-0.5">Moda Feminina • Boutique Online</p>
+          </div>
+        </a>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="open-cart-btn" type="button" class="flex items-center gap-2 h-9 sm:h-10 px-3.5 rounded-full bg-brand-ink text-white hover:opacity-90 transition text-xs sm:text-sm font-semibold">
+          <span>Sacola</span>
+          <span id="cart-count-badge" class="min-w-[20px] h-5 px-1.5 rounded-full accent-bg text-white text-[11px] font-bold flex items-center justify-center">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="topo" class="lg:pl-52 transition-all duration-200">
+    <!-- HERO -->
+    <section class="relative bg-brand-ink text-white overflow-hidden">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-14 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+        <div class="md:col-span-7 space-y-4">
+          <div id="hero-store-banner" class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-xs font-extrabold tracking-wide uppercase">
+            <span id="hero-status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 status-pulse"></span>
+            <span id="hero-status-label">Loja Aberta Agora • Pedidos Liberados</span>
+          </div>
+
+          <h1 class="font-editorial text-4xl sm:text-6xl font-semibold leading-[1.03]">
+            Elegância moderna em <span class="italic text-pink-200">cada detalhe</span> do seu look.
+          </h1>
+          <p id="hero-description" class="text-sm sm:text-base text-zinc-300 max-w-xl">
+            Escolha tamanhos e cores, pague no Pix, Crédito ou Débito e acompanhe o rastreio do seu pedido em tempo real.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-1">
+            <a href="#colecao" class="px-6 py-3 rounded-full accent-bg text-white text-sm font-bold shadow-lg">Explorar Coleção</a>
+            <button id="hero-track-btn" type="button" class="px-5 py-3 rounded-full bg-white/10 hover:bg-white hover:text-brand-ink border border-white/25 text-sm font-semibold transition">Acompanhar Entrega</button>
+          </div>
+        </div>
+        <div class="md:col-span-5 flex justify-center md:justify-end">
+          <div id="hero-media-container" class="w-full max-w-[330px] aspect-[4/5] rounded-[28px] overflow-hidden border border-white/15 bg-brand-blush"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLEÇÃO -->
+    <section id="colecao" class="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-[0.2em] accent-text">Loja Online</p>
+          <h2 class="font-editorial text-3xl sm:text-4xl font-semibold">Nossa Coleção</h2>
+          <p id="catalog-count" class="text-xs text-zinc-500 mt-1">Carregando peças...</p>
+        </div>
+        <select id="sort-select" class="text-xs font-semibold bg-white border border-zinc-200 rounded-full px-3.5 py-2 outline-none">
+          <option value="featured">Destaques</option>
+          <option value="discount">Maior desconto</option>
+          <option value="price_asc">Menor preço</option>
+          <option value="price_desc">Maior preço</option>
+        </select>
+      </div>
+      <div id="category-chips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-5"></div>
+      <div id="products-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5"></div>
+    </section>
+
+    <!-- SOBRE A LOJA -->
+    <section id="sobre" class="bg-zinc-50 border-t border-zinc-200 py-12">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 bg-white rounded-3xl border border-zinc-200 p-6 sm:p-8 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div id="about-avatar" class="w-16 h-16 rounded-full bg-brand-ink border-2 accent-border overflow-hidden flex items-center justify-center shrink-0">
+              <span class="font-editorial text-2xl font-bold text-white">DL</span>
+            </div>
+            <div>
+              <h3 id="about-brand-name" class="font-editorial text-3xl font-semibold leading-tight">D’LUMARI</h3>
+              <p id="about-owner-line" class="text-xs text-zinc-500">Atendimento por Mariana</p>
+            </div>
+          </div>
+          <div id="about-store-status" class="px-4 py-2 rounded-2xl bg-emerald-100 text-emerald-800 text-xs font-extrabold">
+            ● Loja Aberta para Pedidos
+          </div>
+        </div>
+        <p id="about-bio" class="text-sm text-zinc-600 leading-relaxed"></p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs pt-2 border-t border-zinc-100">
+          <div class="p-3 rounded-2xl bg-zinc-50"><span class="text-zinc-500 block">Seg–Sex</span><strong id="hours-weekday">09:00 às 19:00</strong></div>
+          <div class="p-3 rounded-2xl bg-zinc-50"><span class="text-zinc-500 block">Sábado</span><strong id="hours-saturday">09:00 às 15:00</strong></div>
+          <div class="p-3 rounded-2xl bg-zinc-50"><span class="text-zinc-500 block">Domingo</span><strong id="hours-sunday">Encomendas Online</strong></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL DETALHES DA PEÇA -->
+  <div id="product-modal" class="sheet-backdrop fixed inset-0 z-50 bg-black/65 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-2xl max-h-[92vh] rounded-t-3xl sm:rounded-3xl overflow-hidden flex flex-col sm:flex-row shadow-2xl">
+      <div class="sm:w-1/2 bg-brand-blush aspect-[4/3] sm:aspect-auto relative overflow-hidden shrink-0">
+        <img id="pm-img" src="" alt="" class="w-full h-full object-cover" />
+        <button id="pm-close-mobile" type="button" class="sm:hidden absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 text-brand-ink font-bold text-xs shadow">✕</button>
+      </div>
+      <div class="sm:w-1/2 p-5 sm:p-6 flex flex-col justify-between overflow-y-auto gap-4">
+        <div class="space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p id="pm-cat" class="text-[10px] font-bold uppercase tracking-widest accent-text"></p>
+              <h3 id="pm-name" class="font-editorial text-2xl sm:text-3xl font-bold leading-tight"></h3>
+            </div>
+            <button id="pm-close-btn" type="button" class="hidden sm:flex w-8 h-8 rounded-full bg-zinc-100 items-center justify-center font-bold text-xs shrink-0">✕</button>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="pm-price" class="text-xl font-extrabold text-brand-ink"></span>
+            <span id="pm-old-price" class="hidden text-xs text-zinc-400 line-through"></span>
+          </div>
+          <p id="pm-desc" class="text-xs text-zinc-600 leading-relaxed"></p>
+          <div class="space-y-1.5">
+            <p class="text-[11px] font-bold text-zinc-700">Tamanho: <span id="pm-size-label" class="accent-text"></span></p>
+            <div id="pm-sizes" class="flex flex-wrap gap-2"></div>
+          </div>
+          <div class="space-y-1.5">
+            <p class="text-[11px] font-bold text-zinc-700">Cor: <span id="pm-color-label" class="accent-text"></span></p>
+            <div id="pm-colors" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+        <button id="pm-add-btn" type="button" class="w-full py-3.5 rounded-full accent-bg text-white text-sm font-bold shadow-lg hover:opacity-95 transition">
+          Adicionar à Sacola
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PEDIDOS ATIVOS -->
+  <div id="active-orders-modal" class="sheet-backdrop fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xl max-h-[88vh] flex flex-col rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-zinc-100 pb-3">
+        <div>
+          <p class="text-[10px] font-bold uppercase tracking-widest accent-text">Em Andamento</p>
+          <h3 class="font-editorial text-3xl font-bold">Meus Pedidos</h3>
+        </div>
+        <button id="active-orders-close-btn" type="button" class="w-9 h-9 rounded-full bg-zinc-100 font-bold text-xs">✕</button>
+      </div>
+      <div id="active-orders-list" class="flex-1 overflow-y-auto space-y-3 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- MODAL PEDIDOS FINALIZADOS -->
+  <div id="finished-orders-modal" class="sheet-backdrop fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xl max-h-[88vh] flex flex-col rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-zinc-100 pb-3">
+        <div>
+          <p class="text-[10px] font-bold uppercase tracking-widest text-emerald-700">Concluídos / Entregues</p>
+          <h3 class="font-editorial text-3xl font-bold">Pedidos Finalizados</h3>
+        </div>
+        <button id="finished-orders-close-btn" type="button" class="w-9 h-9 rounded-full bg-zinc-100 font-bold text-xs">✕</button>
+      </div>
+      <div id="finished-orders-list" class="flex-1 overflow-y-auto space-y-3 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- MODAL CANCELAMENTOS -->
+  <div id="canceled-orders-modal" class="sheet-backdrop fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xl max-h-[88vh] flex flex-col rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-zinc-100 pb-3">
+        <div>
+          <p class="text-[10px] font-bold uppercase tracking-widest text-rose-600">Solicitados e Cancelados</p>
+          <h3 class="font-editorial text-3xl font-bold">Cancelamentos</h3>
+        </div>
+        <button id="canceled-orders-close-btn" type="button" class="w-9 h-9 rounded-full bg-zinc-100 font-bold text-xs">✕</button>
+      </div>
+      <div id="canceled-orders-list" class="flex-1 overflow-y-auto space-y-3 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- MODAL MOTIVO DO CANCELAMENTO -->
+  <div id="cancel-reason-modal" class="sheet-backdrop fixed inset-0 z-[60] bg-black/70 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-[10px] font-bold uppercase tracking-widest text-rose-600">Pedido <span id="cr-order-code"></span></p>
+          <h3 class="font-editorial text-2xl font-bold">Por que deseja cancelar?</h3>
+        </div>
+        <button id="cr-close-btn" type="button" class="w-8 h-8 rounded-full bg-zinc-100 font-bold text-xs">✕</button>
+      </div>
+
+      <div class="space-y-2 text-xs">
+        <label class="flex items-center gap-2.5 p-3 rounded-2xl border border-zinc-200 cursor-pointer hover:bg-rose-50 transition">
+          <input type="radio" name="cancel_reason" value="Arrependimento / mudei de ideia" checked class="accent-rose-600" />
+          <span class="font-bold">Arrependimento / mudei de ideia</span>
+        </label>
+        <label class="flex items-center gap-2.5 p-3 rounded-2xl border border-zinc-200 cursor-pointer hover:bg-rose-50 transition">
+          <input type="radio" name="cancel_reason" value="Errei o tamanho, cor ou endereço" class="accent-rose-600" />
+          <span class="font-bold">Errei o tamanho, cor ou endereço</span>
+        </label>
+        <label class="flex items-center gap-2.5 p-3 rounded-2xl border border-zinc-200 cursor-pointer hover:bg-rose-50 transition">
+          <input type="radio" name="cancel_reason" value="Demora na entrega ou atendimento" class="accent-rose-600" />
+          <span class="font-bold">Demora na entrega ou atendimento</span>
+        </label>
+        <label class="flex items-center gap-2.5 p-3 rounded-2xl border border-zinc-200 cursor-pointer hover:bg-rose-50 transition">
+          <input type="radio" name="cancel_reason" value="OUTRO" class="accent-rose-600" />
+          <span class="font-bold">Outro motivo (escrever abaixo)</span>
+        </label>
+        <textarea id="cr-other-text" rows="3" placeholder="Escreva aqui o motivo do cancelamento..." class="hidden w-full mt-2 px-3.5 py-2.5 rounded-2xl border border-zinc-200 outline-none focus:border-rose-400 text-xs resize-none"></textarea>
+      </div>
+
+      <div class="flex gap-2 pt-1">
+        <button id="cr-cancel-btn" type="button" class="flex-1 py-3 rounded-full bg-zinc-100 text-zinc-700 text-xs font-bold">Voltar</button>
+        <button id="cr-confirm-btn" type="button" class="flex-1 py-3 rounded-full bg-rose-600 text-white text-xs font-bold shadow">Confirmar Cancelamento</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CUPONS -->
+  <div id="coupons-modal" class="sheet-backdrop fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md max-h-[85vh] flex flex-col rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-zinc-100 pb-3">
+        <div>
+          <p class="text-[10px] font-bold uppercase tracking-widest accent-text">Descontos</p>
+          <h3 class="font-editorial text-3xl font-bold">Cupons Disponíveis</h3>
+        </div>
+        <button id="coupons-close-btn" type="button" class="w-9 h-9 rounded-full bg-zinc-100 font-bold text-xs">✕</button>
+      </div>
+      <div id="coupons-list" class="flex-1 overflow-y-auto space-y-3 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- MODAL RASTREAMENTO -->
+  <div id="track-modal" class="sheet-backdrop fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-[10px] font-bold uppercase tracking-widest accent-text">Acompanhamento em Tempo Real</p>
+          <h3 class="font-editorial text-3xl font-bold">Rastreamento</h3>
+        </div>
+        <button id="track-close-btn" type="button" class="w-9 h-9 rounded-full bg-zinc-100 font-bold text-xs">✕</button>
+      </div>
+      <div class="flex gap-2">
+        <input id="track-code-input" type="text" placeholder="Digite o código (ex.: DL-1234)" class="flex-1 uppercase px-4 py-2.5 rounded-full border border-zinc-200 text-xs font-extrabold outline-none focus:border-pink-400" />
+        <button id="track-search-btn" type="button" class="px-5 py-2.5 rounded-full accent-bg text-white text-xs font-bold">Buscar</button>
+      </div>
+      <div id="track-result" class="space-y-4 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- DRAWER SACOLA -->
+  <div id="cart-drawer" class="sheet-backdrop fixed inset-0 z-50 bg-black/60 flex justify-end">
+    <div class="bg-white w-full max-w-md h-full flex flex-col shadow-2xl">
+      <div class="px-5 py-4 border-b border-zinc-200 flex items-center justify-between">
+        <h3 class="font-editorial text-2xl font-bold">Sua Sacola</h3>
+        <button id="cart-close-btn" type="button" class="w-9 h-9 rounded-full bg-zinc-100 font-bold text-xs">✕</button>
+      </div>
+      <div id="cart-items" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+      <div class="p-4 border-t border-zinc-200 space-y-3 bg-zinc-50">
+        <div class="flex gap-2">
+          <input id="coupon-input" type="text" placeholder="Cupom da loja (ex.: DLUMARI10)" class="flex-1 uppercase px-3.5 py-2 rounded-xl bg-white border border-zinc-200 text-xs font-bold outline-none" />
+          <button id="apply-coupon-btn" type="button" class="px-4 py-2 rounded-xl bg-brand-ink text-white text-xs font-bold">Aplicar</button>
+        </div>
+        <p id="coupon-feedback" class="hidden text-[11px] font-bold"></p>
+        <div class="flex justify-between text-sm font-extrabold"><span>Subtotal</span><span id="cart-subtotal">R$ 0,00</span></div>
+        <button id="open-checkout-btn" type="button" class="w-full py-3.5 rounded-full accent-bg text-white text-sm font-bold shadow-lg">Finalizar Pedido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CHECKOUT (PIX QR CODE + LINK CRÉDITO/DÉBITO + ANEXAR COMPROVANTE) -->
+  <div id="checkout-modal" class="sheet-backdrop fixed inset-0 z-50 bg-black/65 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-xl max-h-[92vh] rounded-t-3xl sm:rounded-3xl overflow-hidden flex flex-col shadow-2xl">
+      <div class="px-5 py-4 border-b border-zinc-200 flex items-center justify-between">
+        <div>
+          <h3 class="font-editorial text-2xl font-bold">Finalizar Pedido</h3>
+          <p id="checkout-store-status" class="text-[11px] font-bold text-emerald-700">● Loja Aberta</p>
+        </div>
+        <button id="checkout-close-btn" type="button" class="w-9 h-9 rounded-full bg-zinc-100 font-bold text-xs">✕</button>
+      </div>
+      <div class="flex-1 overflow-y-auto p-5 space-y-4 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label class="block font-bold text-zinc-600 mb-1">Nome completo *</label><input id="co-name" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 outline-none" /></div>
+          <div><label class="block font-bold text-zinc-600 mb-1">WhatsApp *</label><input id="co-phone" type="tel" placeholder="(79) 99999-9999" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 outline-none" /></div>
+        </div>
+        <div>
+          <label class="block font-bold text-zinc-600 mb-1">Bairro de Entrega (Aracaju)</label>
+          <select id="co-nbhd" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 bg-white font-semibold outline-none"></select>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-zinc-600 mb-1">CEP *</label>
+            <input id="co-cep" type="text" maxlength="9" placeholder="49000-000" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 outline-none font-semibold" />
+            <p id="co-cep-status" class="hidden text-[10px] font-bold mt-1"></p>
+          </div>
+          <div>
+            <label class="block font-bold text-zinc-600 mb-1">Número / Complemento</label>
+            <input id="co-number" type="text" placeholder="Ex.: 120, Apto 202" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 outline-none" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block font-bold text-zinc-600 mb-1">Rua / Logradouro</label>
+            <input id="co-street" type="text" placeholder="Preenchido pelo CEP" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 outline-none bg-zinc-50" />
+          </div>
+          <div>
+            <label class="block font-bold text-zinc-600 mb-1">Bairro (Endereço)</label>
+            <input id="co-bairro-text" type="text" placeholder="Preenchido pelo CEP" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 outline-none bg-zinc-50" />
+          </div>
+          <div>
+            <label class="block font-bold text-zinc-600 mb-1">Cidade / UF</label>
+            <input id="co-city" type="text" placeholder="Preenchido pelo CEP" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 outline-none bg-zinc-50" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-pay="pix" class="pay-tab py-2.5 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-800 font-extrabold">Pix</button>
+          <button type="button" data-pay="credito" class="pay-tab py-2.5 rounded-xl border-2 border-zinc-200 font-extrabold">Crédito</button>
+          <button type="button" data-pay="debito" class="pay-tab py-2.5 rounded-xl border-2 border-zinc-200 font-extrabold">Débito</button>
+        </div>
+
+        <!-- ÁREA DE PAGAMENTO DINÂMICA -->
+        <div id="pay-box" class="p-4 rounded-2xl bg-zinc-50 border border-zinc-200 space-y-3"></div>
+
+        <!-- ANEXAR COMPROVANTE -->
+        <div class="p-4 rounded-2xl bg-white border-2 border-dashed border-zinc-300 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <p class="font-extrabold text-brand-ink">Anexar Comprovante de Pagamento</p>
+              <p class="text-[10px] text-zinc-500">Envie foto (JPG/PNG) ou PDF do pagamento</p>
+            </div>
+            <label class="px-3.5 py-2 rounded-full bg-brand-ink text-white text-[11px] font-bold cursor-pointer shrink-0 hover:opacity-90 transition">
+              📎 Escolher Arquivo
+              <input id="co-receipt-file" type="file" accept="image/*,.pdf,application/pdf" class="hidden" />
+            </label>
+          </div>
+          <div id="co-receipt-preview" class="hidden flex items-center justify-between gap-2 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800">
+            <span id="co-receipt-name" class="font-bold truncate text-[11px]"></span>
+            <button id="co-receipt-clear" type="button" class="text-rose-600 font-extrabold text-[11px] shrink-0 px-1.5">Remover</button>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-brand-blush border border-pink-200 space-y-1.5">
+          <div class="flex justify-between"><span>Subtotal</span><span id="co-sub">R$ 0,00</span></div>
+          <div class="flex justify-between"><span>Frete</span><span id="co-ship">R$ 0,00</span></div>
+          <div id="co-disc-row" class="hidden flex justify-between accent-text font-bold"><span>Desconto (cupom/Pix)</span><span id="co-disc">-R$ 0,00</span></div>
+          <div class="flex justify-between text-sm font-extrabold pt-1.5 border-t border-pink-200"><span>Total</span><span id="co-total">R$ 0,00</span></div>
+        </div>
+        <button id="co-submit-btn" type="button" class="w-full py-3.5 rounded-full accent-bg text-white text-sm font-bold shadow-lg">Confirmar Pedido e Gerar Rastreio</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDHz7tr1K_-GVJ5gmLj4py6x_LcVfGzLkQ",
+      authDomain: "dlumari-db7e8.firebaseapp.com",
+      projectId: "dlumari-db7e8",
+      storageBucket: "dlumari-db7e8.firebasestorage.app",
+      messagingSenderId: "248115355509",
+      appId: "1:248115355509:web:cb1ae4b4b6f3a2414d3d3c"
+    };
+
+    const STORAGE_KEYS = {
+      settings: 'dlumari_v2_settings',
+      products: 'dlumari_v2_products',
+      coupons: 'dlumari_v2_coupons',
+      orders: 'dlumari_v2_orders',
+      fbConfig: 'dlumari_v2_fb_config'
+    };
+    const BC_NAME = 'dlumari_v2_realtime';
+    const SIDEBAR_KEY = 'dlumari_sidebar_hidden';
+
+    const DEFAULT_SETTINGS = {
+      brandName: 'D’LUMARI', tagline: 'Moda Feminina • Boutique Online', ownerName: 'Mariana',
+      whatsappDisplay: '(79) 9970-8669', whatsappRaw: '557999708669',
+      bio: 'A D’LUMARI é uma loja online de moda feminina pensada para mulheres que buscam caimento impecável e sofisticação.',
+      profilePhotoUrl: '', heroPhotoUrl: '', clientAccentColor: '#DB2777',
+      announcementEnabled: true, announcementText: 'Frete grátis em Aracaju acima de R$ 249,00 • Use DLUMARI10 e ganhe 10% OFF',
+      isOpen: true, freeShippingMin: 249,
+      pixKey: '', pixReceiver: 'D LUMARI MODA FEMININA', pixCity: 'ARACAJU', pixDiscountPercent: 0,
+      creditPaymentUrl: '', creditMaxInstallments: 6, creditNote: 'Parcele em até 6x no cartão de crédito via link seguro.',
+      debitPaymentUrl: '', debitNote: 'Pagamento à vista no cartão de débito via link seguro.',
+      hoursWeekday: '09:00 às 19:00', hoursSaturday: '09:00 às 15:00', hoursSunday: 'Encomendas Online',
+      neighborhoods: [
+        { name: 'Aruana', fee: 12, eta: '2–4h' },
+        { name: 'Atalaia', fee: 10, eta: '1–3h' },
+        { name: 'Jardins', fee: 8, eta: '1–2h' },
+        { name: '13 de Julho', fee: 8, eta: '1–2h' },
+        { name: 'Grageru', fee: 9, eta: '1–3h' },
+        { name: 'Centro', fee: 10, eta: '2–3h' },
+        { name: 'Outro bairro / Região', fee: 18, eta: 'A combinar' }
+      ]
+    };
+
+    const DEFAULT_PRODUCTS = [
+      { id: 'p-aurora', name: 'Vestido Midi Aurora Cetim', category: 'Vestidos', description: 'Modelagem fluida em cetim acetinado.', price: 189.90, discountPrice: 149.90, sizes: ['P', 'M', 'G'], colors: [{ name: 'Rosa Blush', hex: '#F472B6' }, { name: 'Preto', hex: '#0B0B0F' }], photoUrl: '', stock: 8, badge: 'Promoção', active: true, featured: true },
+      { id: 'p-valentina', name: 'Conjunto Alfaiataria Valentina', category: 'Conjuntos', description: 'Cropped estruturado e calça pantalona.', price: 269.90, discountPrice: 219.90, sizes: ['P', 'M', 'G', 'GG'], colors: [{ name: 'Preto', hex: '#0B0B0F' }, { name: 'Branco', hex: '#FFFFFF' }], photoUrl: '', stock: 6, badge: 'Mais Vendida', active: true, featured: true },
+      { id: 'p-paris', name: 'Blazer Estruturado Paris', category: 'Blazers', description: 'Blazer alongado com forro acetinado.', price: 249.00, discountPrice: null, sizes: ['P', 'M', 'G'], colors: [{ name: 'Preto', hex: '#0B0B0F' }], photoUrl: '', stock: 5, badge: 'Lançamento', active: true, featured: true }
+    ];
+
+    const DEFAULT_COUPONS = [
+      { id: 'c-dlumari10', code: 'DLUMARI10', type: 'percent', value: 10, minOrder: 120, active: true }
+    ];
+
+    let state = {
+      settings: structuredClone(DEFAULT_SETTINGS),
+      products: [], coupons: [], orders: [], cart: [],
+      appliedCoupon: null, payMethod: 'pix', category: 'Todos', sort: 'featured',
+      selectedProduct: null, selectedSize: '', selectedColor: '',
+      cancelTargetCode: null,
+      receipt: null
+    };
+    let bc = null, db = null, isFirebaseLive = false;
+
+    const $ = (id) => document.getElementById(id);
+    const fmtBRL = (n) => (Number(n) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const fmtDateTime = (ts) => ts ? new Date(ts).toLocaleDateString('pt-BR') + ' às ' + new Date(ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const effPrice = (p) => { const pr = Number(p.price) || 0, d = Number(p.discountPrice); return (d > 0 && d < pr) ? d : pr; };
+    const loadJSON = (k, fb) => { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch (e) { return fb; } };
+    const saveJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+    const placeholderImg = (label = 'DL') => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 380"><rect width="300" height="380" fill="#FDF2F8"/><text x="150" y="195" text-anchor="middle" font-family="Georgia,serif" font-size="28" fill="#0B0B0F">${label}</text></svg>`);
+
+    const isOrderFinished = (o) => o.status === 'Entregue';
+    const isOrderCanceled = (o) => o.status === 'Cancelamento Solicitado' || o.status === 'Cancelado';
+    const isOrderActive = (o) => !isOrderFinished(o) && !isOrderCanceled(o);
+
+    // Gerador de Payload Pix BR Code (EMVCo + CRC16)
+    function pixField(id, val) {
+      const s = String(val);
+      return id + String(s.length).padStart(2, '0') + s;
+    }
+    function crc16CCITT(str) {
+      let crc = 0xFFFF;
+      for (let i = 0; i < str.length; i++) {
+        crc ^= str.charCodeAt(i) << 8;
+        for (let j = 0; j < 8; j++) {
+          crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+          crc &= 0xFFFF;
+        }
+      }
+      return crc.toString(16).toUpperCase().padStart(4, '0');
+    }
+    function sanitizePixText(str, maxLen) {
+      return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9 ]/g, '').trim().toUpperCase().slice(0, maxLen);
+    }
+    function generatePixPayload({ key, name, city, amount, txid = 'DLUMARI' }) {
+      const cleanKey = String(key || '').trim();
+      const merchantName = sanitizePixText(name || 'D LUMARI', 25) || 'D LUMARI';
+      const merchantCity = sanitizePixText(city || 'ARACAJU', 15) || 'ARACAJU';
+      const gui = pixField('00', 'br.gov.bcb.pix') + pixField('01', cleanKey);
+      let payload = ''
+        + pixField('00', '01')
+        + pixField('26', gui)
+        + pixField('52', '0000')
+        + pixField('53', '986')
+        + (amount > 0 ? pixField('54', Number(amount).toFixed(2)) : '')
+        + pixField('58', 'BR')
+        + pixField('59', merchantName)
+        + pixField('60', merchantCity)
+        + pixField('62', pixField('05', sanitizePixText(txid, 25) || '***'))
+        + '6304';
+      return payload + crc16CCITT(payload);
+    }
+
+    function compressReceiptImage(file, maxDim = 1000, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+              else { w = Math.round(w * maxDim / h); h = maxDim; }
+            }
+            const c = document.createElement('canvas'); c.width = w; c.height = h;
+            c.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(c.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject; img.src = ev.target.result;
+        };
+        reader.onerror = reject; reader.readAsDataURL(file);
+      });
+    }
+
+    function connectFirebaseIfConfigured() {
+      const saved = loadJSON(STORAGE_KEYS.fbConfig, null);
+      const cfg = (FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId) ? FIREBASE_CONFIG : saved;
+      if (!cfg || !cfg.apiKey || !cfg.projectId || typeof firebase === 'undefined') return;
+      try {
+        if (!firebase.apps.length) firebase.initializeApp(cfg);
+        db = firebase.firestore();
+        isFirebaseLive = true;
+        db.collection('dlumari_store').doc('settings').onSnapshot((doc) => {
+          if (doc.exists) { state.settings = { ...DEFAULT_SETTINGS, ...doc.data() }; saveJSON(STORAGE_KEYS.settings, state.settings); applyStoreSettings(); renderCheckoutTotals(); }
+        });
+        db.collection('dlumari_products').onSnapshot((snap) => {
+          if (!snap.empty) {
+            const arr = []; snap.forEach((d) => arr.push({ id: d.id, ...d.data() }));
+            state.products = arr; saveJSON(STORAGE_KEYS.products, arr); renderCatalog();
+          }
+        });
+        db.collection('dlumari_coupons').onSnapshot((snap) => {
+          const arr = []; snap.forEach((d) => arr.push({ id: d.id, ...d.data() }));
+          state.coupons = arr; saveJSON(STORAGE_KEYS.coupons, arr);
+        });
+        db.collection('dlumari_orders').onSnapshot((snap) => {
+          const arr = []; snap.forEach((d) => arr.push({ id: d.id, ...d.data() }));
+          arr.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          state.orders = arr; saveJSON(STORAGE_KEYS.orders, arr); renderAllOrderLists();
+        });
+      } catch (e) { isFirebaseLive = false; }
+    }
+
+    async function syncOrderToCloud(order) {
+      if (db && isFirebaseLive) {
+        try { await db.collection('dlumari_orders').doc(order.id).set(order, { merge: true }); } catch (e) {}
+      }
+    }
+
+    function updateBadges() {
+      const cartCount = state.cart.reduce((s, i) => s + i.qty, 0);
+      const activeCount = state.orders.filter(isOrderActive).length;
+      const finishedCount = state.orders.filter(isOrderFinished).length;
+      const canceledCount = state.orders.filter(isOrderCanceled).length;
+
+      $('cart-count-badge').textContent = cartCount;
+      $('side-cart-count').textContent = cartCount;
+      $('mob-cart-count').textContent = cartCount;
+      $('side-active-count').textContent = activeCount;
+      $('mob-active-count').textContent = activeCount;
+      $('side-finished-count').textContent = finishedCount;
+      $('mob-finished-count').textContent = finishedCount;
+      $('side-canceled-count').textContent = canceledCount;
+      $('mob-canceled-count').textContent = canceledCount;
+    }
+
+    function applyStoreSettings() {
+      const s = state.settings;
+      document.documentElement.style.setProperty('--client-accent', s.clientAccentColor || '#DB2777');
+      $('header-brand-name').textContent = s.brandName || 'D’LUMARI';
+      $('header-tagline').textContent = s.tagline || '';
+      $('about-brand-name').textContent = s.brandName || 'D’LUMARI';
+      $('about-owner-line').textContent = `Atendimento por ${s.ownerName || 'Mariana'}`;
+      $('about-bio').textContent = s.bio || '';
+      $('hours-weekday').textContent = s.hoursWeekday || '';
+      $('hours-saturday').textContent = s.hoursSaturday || '';
+      $('hours-sunday').textContent = s.hoursSunday || '';
+
+      const waUrl = `https://wa.me/${s.whatsappRaw || '557999708669'}?text=${encodeURIComponent('Olá! Vim pelo site da D’LUMARI e preciso de ajuda.')}`;
+      $('side-whatsapp-link').href = waUrl;
+      $('mob-whatsapp-link').href = waUrl;
+
+      const bar = $('announcement-bar');
+      if (s.announcementEnabled === false) bar.classList.add('hidden');
+      else { bar.classList.remove('hidden'); $('announcement-text').textContent = s.announcementText || ''; }
+
+      const isOpen = s.isOpen !== false;
+      $('header-store-pill').className = `px-2 py-0.5 rounded-full text-[10px] font-extrabold inline-flex items-center gap-1 shrink-0 ${isOpen ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}`;
+      $('header-store-pill').innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${isOpen ? 'bg-emerald-600 status-pulse' : 'bg-rose-600'}"></span>${isOpen ? 'ABERTA' : 'FECHADA'}`;
+      $('hero-store-banner').className = `inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full text-xs font-extrabold tracking-wide uppercase border ${isOpen ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200' : 'bg-rose-500/20 border-rose-400/50 text-rose-200'}`;
+      $('hero-status-dot').className = `w-2.5 h-2.5 rounded-full ${isOpen ? 'bg-emerald-400 status-pulse' : 'bg-rose-400'}`;
+      $('hero-status-label').textContent = isOpen ? 'Loja Aberta Agora • Pedidos Liberados' : 'Loja Fechada no Momento • Encomendas em Fila';
+      $('about-store-status').className = `px-4 py-2 rounded-2xl text-xs font-extrabold ${isOpen ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}`;
+      $('about-store-status').textContent = isOpen ? '● Loja Aberta para Pedidos' : '● Loja Fechada no Momento';
+      $('checkout-store-status').className = `text-[11px] font-bold ${isOpen ? 'text-emerald-700' : 'text-rose-600'}`;
+      $('checkout-store-status').textContent = isOpen ? '● Loja Aberta' : '● Loja Fechada';
+
+      $('header-avatar').innerHTML = s.profilePhotoUrl ? `<img src="${esc(s.profilePhotoUrl)}" class="w-full h-full object-cover" />` : `<span class="font-editorial text-lg font-semibold text-white">DL</span>`;
+      $('about-avatar').innerHTML = s.profilePhotoUrl ? `<img src="${esc(s.profilePhotoUrl)}" class="w-full h-full object-cover" />` : `<span class="font-editorial text-2xl font-bold text-white">DL</span>`;
+      $('hero-media-container').innerHTML = s.heroPhotoUrl ? `<img src="${esc(s.heroPhotoUrl)}" class="w-full h-full object-cover" />` : `<div class="w-full h-full flex items-center justify-center font-editorial text-5xl text-brand-ink">D’LUMARI</div>`;
+      $('co-nbhd').innerHTML = (s.neighborhoods || DEFAULT_SETTINGS.neighborhoods).map((n, i) => `<option value="${i}">${esc(n.name)} — ${n.fee === 0 ? 'Grátis' : fmtBRL(n.fee)} (${esc(n.eta || 'Entrega')})</option>`).join('');
+    }
+
+    function openProductModal(productId) {
+      const p = state.products.find((x) => x.id === productId);
+      if (!p) return;
+      state.selectedProduct = p;
+      const sizes = Array.isArray(p.sizes) && p.sizes.length ? p.sizes : ['Único'];
+      const colors = Array.isArray(p.colors) && p.colors.length ? p.colors : [{ name: 'Padrão', hex: '#0B0B0F' }];
+      state.selectedSize = sizes[0];
+      state.selectedColor = colors[0].name || 'Padrão';
+
+      const eff = effPrice(p);
+      $('pm-img').src = p.photoUrl || placeholderImg('DL');
+      $('pm-cat').textContent = p.category || 'Coleção';
+      $('pm-name').textContent = p.name;
+      $('pm-price').textContent = fmtBRL(eff);
+      if (eff < Number(p.price)) { $('pm-old-price').textContent = fmtBRL(p.price); $('pm-old-price').classList.remove('hidden'); }
+      else $('pm-old-price').classList.add('hidden');
+      $('pm-desc').textContent = p.description || 'Peça exclusiva D’LUMARI com acabamento impecável.';
+
+      renderProductOptions(sizes, colors);
+      openSheet('product-modal');
+    }
+
+    function renderProductOptions(sizes, colors) {
+      $('pm-size-label').textContent = state.selectedSize;
+      $('pm-color-label').textContent = state.selectedColor;
+      $('pm-sizes').innerHTML = sizes.map((sz) => `<button type="button" data-pick-size="${esc(sz)}" class="px-3.5 py-2 rounded-xl text-xs font-bold border-2 transition ${state.selectedSize === sz ? 'accent-border bg-brand-blush accent-text' : 'border-zinc-200 text-zinc-700'}">${esc(sz)}</button>`).join('');
+      $('pm-colors').innerHTML = colors.map((c) => {
+        const name = c.name || 'Padrão', active = state.selectedColor === name;
+        return `<button type="button" data-pick-color="${esc(name)}" class="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold border-2 transition ${active ? 'accent-border bg-brand-blush accent-text' : 'border-zinc-200 text-zinc-700'}"><span class="w-3.5 h-3.5 rounded-full border border-black/15" style="background:${esc(c.hex || '#0B0B0F')}"></span><span>${esc(name)}</span></button>`;
+      }).join('');
+      $('pm-sizes').querySelectorAll('[data-pick-size]').forEach((b) => b.addEventListener('click', () => { state.selectedSize = b.getAttribute('data-pick-size'); renderProductOptions(sizes, colors); }));
+      $('pm-colors').querySelectorAll('[data-pick-color]').forEach((b) => b.addEventListener('click', () => { state.selectedColor = b.getAttribute('data-pick-color'); renderProductOptions(sizes, colors); }));
+    }
+
+    function renderCatalog() {
+      const valid = Array.isArray(state.products) ? state.products.filter((p) => p && p.active !== false) : [];
+      const cats = ['Todos', ...Array.from(new Set(valid.map((p) => p.category).filter(Boolean)))];
+      if (!cats.includes(state.category)) state.category = 'Todos';
+
+      $('category-chips').innerHTML = cats.map((c) => `<button type="button" data-cat="${esc(c)}" class="px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap ${state.category === c ? 'bg-brand-ink text-white' : 'bg-zinc-100 text-zinc-700'}">${esc(c)}</button>`).join('');
+      $('category-chips').querySelectorAll('[data-cat]').forEach((b) => b.addEventListener('click', () => { state.category = b.getAttribute('data-cat'); renderCatalog(); }));
+
+      let list = state.category === 'Todos' ? [...valid] : valid.filter((p) => p.category === state.category);
+      if (state.sort === 'price_asc') list.sort((a, b) => effPrice(a) - effPrice(b));
+      if (state.sort === 'price_desc') list.sort((a, b) => effPrice(b) - effPrice(a));
+      if (state.sort === 'discount') list.sort((a, b) => (1 - effPrice(b) / (Number(b.price) || 1)) - (1 - effPrice(a) / (Number(a.price) || 1)));
+
+      $('catalog-count').textContent = `${list.length} peça(s) disponível(is)`;
+      $('products-grid').innerHTML = list.map((p) => {
+        const eff = effPrice(p), hasDisc = eff < Number(p.price);
+        return `<article class="bg-white rounded-3xl border border-zinc-200 overflow-hidden shadow-sm flex flex-col cursor-pointer" data-open-product="${esc(p.id)}">
+          <div class="aspect-[4/5] bg-brand-blush overflow-hidden relative">
+            <img src="${esc(p.photoUrl || placeholderImg('DL'))}" alt="${esc(p.name)}" class="w-full h-full object-cover" />
+            ${p.badge ? `<span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-brand-ink/85 text-white text-[10px] font-bold">${esc(p.badge)}</span>` : ''}
+          </div>
+          <div class="p-3.5 flex-1 flex flex-col justify-between gap-2">
+            <div><p class="text-[10px] font-bold uppercase accent-text">${esc(p.category || 'Coleção')}</p><h3 class="text-xs sm:text-sm font-extrabold leading-snug">${esc(p.name)}</h3></div>
+            <div class="flex items-center justify-between gap-2">
+              <div>${hasDisc ? `<span class="text-[10px] text-zinc-400 line-through block">${fmtBRL(p.price)}</span>` : ''}<span class="text-sm font-extrabold">${fmtBRL(eff)}</span></div>
+              <button type="button" data-open-product="${esc(p.id)}" class="px-3 py-1.5 rounded-full bg-brand-ink text-white text-[11px] font-bold">Escolher</button>
+            </div>
+          </div>
+        </article>`;
+      }).join('');
+      $('products-grid').querySelectorAll('[data-open-product]').forEach((el) => el.addEventListener('click', (e) => { e.stopPropagation(); openProductModal(el.getAttribute('data-open-product')); }));
+    }
+
+    function calcCartTotals() {
+      const sub = state.cart.reduce((s, i) => s + i.unitPrice * i.qty, 0);
+      let couponDisc = 0;
+      if (state.appliedCoupon && sub >= (state.appliedCoupon.minOrder || 0)) {
+        couponDisc = state.appliedCoupon.type === 'fixed' ? Number(state.appliedCoupon.value) : sub * (Number(state.appliedCoupon.value) / 100);
+      }
+      const pixDisc = state.payMethod === 'pix' ? sub * ((Number(state.settings.pixDiscountPercent) || 0) / 100) : 0;
+      const nbhdList = state.settings.neighborhoods || DEFAULT_SETTINGS.neighborhoods;
+      const nbhd = nbhdList[Number($('co-nbhd').value) || 0] || nbhdList[0];
+      const ship = (sub >= Number(state.settings.freeShippingMin || 249) && sub > 0) ? 0 : (nbhd ? Number(nbhd.fee) || 0 : 0);
+      return { sub, couponDisc, pixDisc, ship, total: Math.max(0, sub - couponDisc - pixDisc + ship), nbhd };
+    }
+
+    function renderCart() {
+      updateBadges();
+      const sub = state.cart.reduce((s, i) => s + i.unitPrice * i.qty, 0);
+      $('cart-subtotal').textContent = fmtBRL(sub);
+      $('cart-items').innerHTML = state.cart.length ? state.cart.map((i, idx) => `<div class="flex items-center justify-between gap-2 p-3 rounded-2xl border border-zinc-200 text-xs"><div><p class="font-extrabold">${esc(i.name)}</p><p class="text-zinc-500">${esc(i.size)} • ${esc(i.color)} • ${fmtBRL(i.unitPrice)}</p></div><div class="flex items-center gap-1.5"><button type="button" data-q="-1" data-i="${idx}" class="w-6 h-6 rounded-full bg-zinc-100 font-bold">-</button><span class="font-bold">${i.qty}</span><button type="button" data-q="1" data-i="${idx}" class="w-6 h-6 rounded-full bg-zinc-100 font-bold">+</button></div></div>`).join('') : `<p class="text-center text-xs text-zinc-400 py-10">Sua sacola está vazia.</p>`;
+      $('cart-items').querySelectorAll('[data-q]').forEach((b) => b.addEventListener('click', () => {
+        const idx = Number(b.getAttribute('data-i')), d = Number(b.getAttribute('data-q'));
+        state.cart[idx].qty += d;
+        if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+        renderCart();
+      }));
+      renderCheckoutTotals();
+    }
+
+    function renderCheckoutTotals() {
+      const t = calcCartTotals();
+      $('co-sub').textContent = fmtBRL(t.sub);
+      $('co-ship').textContent = t.ship === 0 ? 'GRÁTIS' : fmtBRL(t.ship);
+      const disc = t.couponDisc + t.pixDisc;
+      if (disc > 0) { $('co-disc-row').classList.remove('hidden'); $('co-disc').textContent = `-${fmtBRL(disc)}`; } else $('co-disc-row').classList.add('hidden');
+      $('co-total').textContent = fmtBRL(t.total);
+
+      const s = state.settings;
+      const box = $('pay-box');
+
+      if (state.payMethod === 'pix') {
+        const hasKey = Boolean((s.pixKey || '').trim());
+        if (hasKey) {
+          const payload = generatePixPayload({
+            key: s.pixKey,
+            name: s.pixReceiver || s.brandName,
+            city: s.pixCity || 'ARACAJU',
+            amount: t.total,
+            txid: 'DLUMARI'
+          });
+          box.innerHTML = `
+            <div class="space-y-3 text-center">
+              <div class="flex items-center justify-between text-left">
+                <p class="font-extrabold text-emerald-700 text-sm">Pix com QR Code</p>
+                ${s.pixDiscountPercent > 0 ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">${s.pixDiscountPercent}% OFF</span>` : ''}
+              </div>
+              <div class="bg-white p-3 rounded-2xl border border-emerald-200 inline-flex flex-col items-center mx-auto shadow-sm">
+                <div id="pix-qr-container" class="w-40 h-40 flex items-center justify-center"></div>
+                <p class="text-[10px] text-zinc-500 font-semibold mt-1.5">Aponte a câmera do app do seu banco</p>
+              </div>
+              <div class="text-left space-y-1.5 bg-white p-3 rounded-xl border border-zinc-200">
+                <p class="text-[10px] font-bold text-zinc-500 uppercase">Chave Pix</p>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-bold text-brand-ink break-all">${esc(s.pixKey)}</span>
+                  <button type="button" id="copy-pix-key-btn" class="px-2.5 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-[10px] font-bold shrink-0">Copiar chave</button>
+                </div>
+              </div>
+              <div class="space-y-1.5">
+                <textarea id="pix-copia-cola" readonly rows="2" class="w-full text-[10px] p-2 rounded-xl border border-zinc-200 bg-white font-mono text-zinc-600 resize-none outline-none">${esc(payload)}</textarea>
+                <button type="button" id="copy-pix-payload-btn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">Copiar Código Pix (Copia e Cola)</button>
+              </div>
+            </div>
+          `;
+          if (typeof QRCode !== 'undefined') {
+            new QRCode($('pix-qr-container'), {
+              text: payload,
+              width: 156,
+              height: 156,
+              colorDark: '#0B0B0F',
+              colorLight: '#FFFFFF',
+              correctLevel: QRCode.CorrectLevel.M
+            });
+          }
+          $('copy-pix-key-btn').addEventListener('click', (e) => {
+            navigator.clipboard?.writeText(s.pixKey);
+            e.target.textContent = 'Copiado!';
+            setTimeout(() => e.target.textContent = 'Copiar chave', 1500);
+          });
+          $('copy-pix-payload-btn').addEventListener('click', (e) => {
+            navigator.clipboard?.writeText(payload);
+            e.target.textContent = '✓ Código Pix Copiado!';
+            setTimeout(() => e.target.textContent = 'Copiar Código Pix (Copia e Cola)', 1800);
+          });
+        } else {
+          box.innerHTML = `<p class="font-extrabold text-emerald-700">Pix</p><p class="text-zinc-600">A chave Pix e o QR Code serão exibidos assim que forem configurados no painel admin. Você também pode enviar o comprovante abaixo após o pagamento.</p>`;
+        }
+      } else if (state.payMethod === 'credito') {
+        const url = (s.creditPaymentUrl || '').trim();
+        box.innerHTML = `
+          <div class="space-y-2.5">
+            <p class="font-extrabold text-brand-ink text-sm">Cartão de Crédito</p>
+            <p class="text-zinc-600">${esc(s.creditNote || `Parcele em até ${s.creditMaxInstallments || 6}x no cartão de crédito.`)}</p>
+            ${url
+              ? `<a href="${esc(url)}" target="_blank" rel="noopener" class="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-brand-ink hover:opacity-90 text-white text-xs font-extrabold transition shadow">💳 Clique aqui para pagar no Crédito (${fmtBRL(t.total)})</a>`
+              : `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold">O link de pagamento no crédito será enviado no seu WhatsApp após confirmar o pedido.</div>`
+            }
+            <p class="text-[10px] text-zinc-500">Após pagar, anexe o comprovante logo abaixo e finalize seu pedido.</p>
+          </div>
+        `;
+      } else {
+        const url = (s.debitPaymentUrl || '').trim();
+        box.innerHTML = `
+          <div class="space-y-2.5">
+            <p class="font-extrabold accent-text text-sm">Cartão de Débito</p>
+            <p class="text-zinc-600">${esc(s.debitNote || 'Pagamento à vista no cartão de débito via link seguro.')}</p>
+            ${url
+              ? `<a href="${esc(url)}" target="_blank" rel="noopener" class="flex items-center justify-center gap-2 w-full py-3 rounded-xl accent-bg hover:opacity-90 text-white text-xs font-extrabold transition shadow">💳 Clique aqui para pagar no Débito (${fmtBRL(t.total)})</a>`
+              : `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold">O link de pagamento no débito será enviado no seu WhatsApp após confirmar o pedido.</div>`
+            }
+            <p class="text-[10px] text-zinc-500">Após pagar, anexe o comprovante logo abaixo e finalize seu pedido.</p>
+          </div>
+        `;
+      }
+    }
+
+    function markOrderDelivered(orderCode) {
+      const order = state.orders.find((o) => o.code === orderCode);
+      if (!order) return;
+      const now = Date.now();
+      order.status = 'Entregue';
+      order.statusHistory = order.statusHistory || {};
+      order.statusHistory['Entregue'] = now;
+      saveJSON(STORAGE_KEYS.orders, state.orders);
+      syncOrderToCloud(order);
+      if (bc) bc.postMessage({ type: 'ORDER_UPDATED', code: order.code, status: 'Entregue', ts: now });
+      renderAllOrderLists();
+      renderTrackingResult(order);
+    }
+
+    function openCancelReasonModal(orderCode) {
+      state.cancelTargetCode = orderCode;
+      $('cr-order-code').textContent = '#' + orderCode;
+      const firstRadio = document.querySelector('input[name="cancel_reason"]');
+      if (firstRadio) firstRadio.checked = true;
+      $('cr-other-text').value = '';
+      $('cr-other-text').classList.add('hidden');
+      openSheet('cancel-reason-modal');
+    }
+
+    function requestOrderCancel(orderCode, reason) {
+      const order = state.orders.find((o) => o.code === orderCode);
+      if (!order) return;
+      const now = Date.now();
+      order.status = 'Cancelamento Solicitado';
+      order.cancelReason = reason || 'Solicitado pelo cliente';
+      order.cancelRequestedAt = now;
+      order.statusHistory = order.statusHistory || {};
+      order.statusHistory['Cancelamento Solicitado'] = now;
+      saveJSON(STORAGE_KEYS.orders, state.orders);
+      syncOrderToCloud(order);
+      if (bc) bc.postMessage({ type: 'CANCEL_REQUEST', code: order.code, reason: order.cancelReason, ts: now });
+      renderAllOrderLists();
+      renderTrackingResult(order);
+      closeSheet('cancel-reason-modal');
+      closeSheet('active-orders-modal');
+      closeSheet('track-modal');
+      openSheet('canceled-orders-modal');
+    }
+
+    function renderOrderCard(o) {
+      const isCancel = isOrderCanceled(o);
+      const isDone = isOrderFinished(o);
+      const badgeClass = isCancel ? 'bg-rose-100 text-rose-700' : (isDone ? 'bg-emerald-100 text-emerald-800' : 'bg-pink-100 accent-text');
+      const addrLine = [o.address?.street, o.address?.number, o.address?.neighborhood, o.address?.cityState, o.address?.cep ? `CEP: ${o.address.cep}` : ''].filter(Boolean).join(', ');
+      return `
+        <div class="p-4 rounded-2xl border border-zinc-200 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-extrabold text-sm">Pedido #${esc(o.code)}</span>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${badgeClass}">${esc(o.status)}</span>
+          </div>
+          <p class="text-[11px] text-zinc-500">${fmtDateTime(o.createdAt)} • Total: <strong class="text-brand-ink">${fmtBRL(o.total)}</strong></p>
+          ${addrLine ? `<p class="text-[11px] text-zinc-500">${esc(addrLine)}</p>` : ''}
+          ${o.receiptFileName ? `<p class="text-[10px] font-bold text-emerald-700">📎 Comprovante anexado: ${esc(o.receiptFileName)}</p>` : ''}
+          ${o.cancelReason ? `<p class="text-[11px] text-rose-600 bg-rose-50 p-2 rounded-xl"><strong>Motivo:</strong> ${esc(o.cancelReason)}</p>` : ''}
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" data-track-order="${esc(o.code)}" class="px-3 py-1.5 rounded-full bg-brand-ink text-white text-[11px] font-bold">Rastrear</button>
+            ${!isDone && !isCancel ? `<button type="button" data-mark-delivered="${esc(o.code)}" class="px-3 py-1.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold">Marcar como Entregue</button>` : ''}
+            ${!isDone && !isCancel ? `<button type="button" data-ask-cancel="${esc(o.code)}" class="px-3 py-1.5 rounded-full border border-rose-300 text-rose-600 text-[11px] font-bold">Pedir Cancelamento</button>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function bindOrderCardButtons(container) {
+      container.querySelectorAll('[data-track-order]').forEach((b) => b.addEventListener('click', () => {
+        const code = b.getAttribute('data-track-order');
+        closeSheet('active-orders-modal');
+        closeSheet('finished-orders-modal');
+        closeSheet('canceled-orders-modal');
+        $('track-code-input').value = code;
+        renderTrackingResult(state.orders.find((o) => o.code === code));
+        openSheet('track-modal');
+      }));
+      container.querySelectorAll('[data-mark-delivered]').forEach((b) => b.addEventListener('click', () => {
+        if (confirm('Confirmar que você já recebeu este pedido? Ele será movido para Finalizados.')) markOrderDelivered(b.getAttribute('data-mark-delivered'));
+      }));
+      container.querySelectorAll('[data-ask-cancel]').forEach((b) => b.addEventListener('click', () => {
+        openCancelReasonModal(b.getAttribute('data-ask-cancel'));
+      }));
+    }
+
+    function renderAllOrderLists() {
+      updateBadges();
+      const active = state.orders.filter(isOrderActive);
+      const finished = state.orders.filter(isOrderFinished);
+      const canceled = state.orders.filter(isOrderCanceled);
+
+      const activeBox = $('active-orders-list');
+      activeBox.innerHTML = active.length ? active.map(renderOrderCard).join('') : `<p class="text-center text-zinc-400 py-10">Nenhum pedido em andamento no momento.</p>`;
+      bindOrderCardButtons(activeBox);
+
+      const finishedBox = $('finished-orders-list');
+      finishedBox.innerHTML = finished.length ? finished.map(renderOrderCard).join('') : `<p class="text-center text-zinc-400 py-10">Nenhum pedido finalizado ainda.</p>`;
+      bindOrderCardButtons(finishedBox);
+
+      const canceledBox = $('canceled-orders-list');
+      canceledBox.innerHTML = canceled.length ? canceled.map(renderOrderCard).join('') : `<p class="text-center text-zinc-400 py-10">Nenhum pedido cancelado.</p>`;
+      bindOrderCardButtons(canceledBox);
+    }
+
+    function renderCouponsList() {
+      const box = $('coupons-list');
+      const activeCoupons = (state.coupons || []).filter((c) => c.active !== false);
+      if (!activeCoupons.length) {
+        box.innerHTML = `<p class="text-center text-zinc-400 py-8">Nenhum cupom ativo no momento.</p>`;
+        return;
+      }
+      box.innerHTML = activeCoupons.map((c) => `
+        <div class="p-4 rounded-2xl bg-brand-blush border border-pink-200 flex items-center justify-between gap-3">
+          <div>
+            <p class="font-extrabold text-sm accent-text">${esc(c.code)}</p>
+            <p class="text-[11px] text-zinc-600">${c.type === 'fixed' ? fmtBRL(c.value) + ' OFF' : c.value + '% OFF'} ${c.minOrder ? '• Mín. ' + fmtBRL(c.minOrder) : ''}</p>
+          </div>
+          <button type="button" data-copy-coupon="${esc(c.code)}" class="px-3 py-1.5 rounded-full bg-brand-ink text-white text-[11px] font-bold">Copiar</button>
+        </div>
+      `).join('');
+      box.querySelectorAll('[data-copy-coupon]').forEach((b) => b.addEventListener('click', () => {
+        const code = b.getAttribute('data-copy-coupon');
+        navigator.clipboard?.writeText(code);
+        $('coupon-input').value = code;
+        b.textContent = 'Copiado!';
+        setTimeout(() => b.textContent = 'Copiar', 1500);
+      }));
+    }
+
+    function renderTrackingResult(order) {
+      const box = $('track-result');
+      if (!order) {
+        box.innerHTML = `<p class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 font-bold text-center">Pedido não encontrado. Verifique o código.</p>`;
+        return;
+      }
+
+      const isCancel = isOrderCanceled(order);
+      const isDone = isOrderFinished(order);
+      const stages = [
+        { key: 'Novo', label: 'Pedido Recebido', desc: 'Aguardando confirmação da loja', where: 'Central D’LUMARI' },
+        { key: 'Confirmado', label: 'Pagamento Confirmado', desc: 'Pedido liberado para estoque', where: 'Estoque D’LUMARI' },
+        { key: 'Em Separação', label: 'Em Separação & Embalagem', desc: 'Embalando suas peças', where: 'Boutique D’LUMARI' },
+        { key: 'Enviado', label: 'A Caminho', desc: 'Saiu para entrega', where: order.address?.neighborhood || 'Em rota' },
+        { key: 'Entregue', label: 'Entregue', desc: 'Pedido entregue com sucesso!', where: 'Destino final' }
+      ];
+      const idx = isCancel ? 0 : Math.max(0, stages.findIndex((st) => st.key === order.status));
+      const pct = isCancel ? 0 : Math.round((idx / (stages.length - 1)) * 100);
+      const cur = stages[idx] || stages[0];
+      const history = order.statusHistory || {};
+      const destLine = [order.address?.street, order.address?.number, order.address?.neighborhood, order.address?.cityState, order.address?.cep ? `CEP ${order.address.cep}` : ''].filter(Boolean).join(' • ');
+
+      box.innerHTML = `
+        <div class="p-4 rounded-2xl ${isCancel ? 'bg-rose-50 border-rose-200' : 'bg-brand-blush border-pink-200'} border space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-sm">Pedido #${esc(order.code)}</span>
+              <button type="button" id="copy-track-code" class="px-2 py-0.5 rounded-lg bg-white border border-pink-200 text-[10px] font-bold">Copiar</button>
+            </div>
+            <span class="px-2.5 py-1 rounded-full ${isCancel ? 'bg-rose-600' : 'accent-bg'} text-white text-[10px] font-extrabold uppercase">${esc(order.status)}</span>
+          </div>
+          ${destLine ? `<p class="text-[11px] text-zinc-600"><strong>Destino:</strong> ${esc(destLine)}</p>` : ''}
+          ${order.receiptFileName ? `<p class="text-[11px] text-emerald-700 font-bold">📎 Comprovante: ${esc(order.receiptFileName)}</p>` : ''}
+          ${isCancel ? `<p class="text-rose-700 font-bold">Cancelamento solicitado em ${fmtDateTime(order.cancelRequestedAt)}. Motivo: ${esc(order.cancelReason || 'Não informado')}.</p>` : `
+            <p class="text-zinc-700"><strong>Localização atual:</strong> ${esc(cur.where)}</p>
+            <p class="text-zinc-700"><strong>Previsão:</strong> ${esc(order.eta || 'Hoje / Em breve')}</p>
+            <div class="pt-1">
+              <div class="h-2.5 w-full bg-white rounded-full overflow-hidden border border-pink-200">
+                <div class="track-progress-fill h-full accent-bg rounded-full" style="width:${pct}%"></div>
+              </div>
+              <p class="text-[10px] text-zinc-500 text-right mt-1 font-bold">${pct}% concluído</p>
+            </div>
+          `}
+        </div>
+
+        ${!isCancel ? `
+          <div class="space-y-3 pl-1">
+            ${stages.map((st, i) => {
+              const done = i <= idx, ts = history[st.key] || (i === 0 ? order.createdAt : null);
+              return `<div class="flex items-start gap-3">
+                <div class="flex flex-col items-center">
+                  <span class="w-7 h-7 rounded-full flex items-center justify-center font-extrabold text-xs shrink-0 ${done ? 'accent-bg text-white shadow' : 'bg-zinc-100 text-zinc-400 border border-zinc-200'}">${done ? '✓' : i + 1}</span>
+                  ${i < stages.length - 1 ? `<span class="w-0.5 h-6 ${i < idx ? 'accent-bg' : 'bg-zinc-200'}"></span>` : ''}
+                </div>
+                <div class="pt-0.5">
+                  <p class="text-xs ${done ? 'font-extrabold text-brand-ink' : 'font-semibold text-zinc-400'}">${esc(st.label)}</p>
+                  <p class="text-[11px] text-zinc-500">${esc(st.desc)}</p>
+                  ${ts ? `<p class="text-[10px] font-bold accent-text mt-0.5">${fmtDateTime(ts)}</p>` : ''}
+                </div>
+              </div>`;
+            }).join('')}
+          </div>
+        ` : ''}
+
+        ${!isDone && !isCancel ? `
+          <div class="flex flex-wrap gap-2 pt-2 border-t border-zinc-100">
+            <button type="button" id="track-delivered-btn" class="flex-1 py-2.5 rounded-full bg-emerald-600 text-white text-xs font-bold">✓ Marcar como Entregue</button>
+            <button type="button" id="track-cancel-btn" class="flex-1 py-2.5 rounded-full border border-rose-300 text-rose-600 text-xs font-bold">Pedir Cancelamento</button>
+          </div>
+        ` : ''}
+      `;
+
+      const copyBtn = $('copy-track-code');
+      if (copyBtn) copyBtn.addEventListener('click', () => { navigator.clipboard?.writeText(order.code); copyBtn.textContent = 'Copiado!'; });
+      const delBtn = $('track-delivered-btn');
+      if (delBtn) delBtn.addEventListener('click', () => { if (confirm('Confirmar que recebeu este pedido? Ele irá para Finalizados.')) markOrderDelivered(order.code); });
+      const canBtn = $('track-cancel-btn');
+      if (canBtn) canBtn.addEventListener('click', () => openCancelReasonModal(order.code));
+    }
+
+    function openSheet(id) { $(id).classList.add('open'); }
+    function closeSheet(id) { $(id).classList.remove('open'); }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      state.settings = { ...DEFAULT_SETTINGS, ...(loadJSON(STORAGE_KEYS.settings, {}) || {}) };
+      const p = loadJSON(STORAGE_KEYS.products, null);
+      state.products = Array.isArray(p) && p.length ? p : structuredClone(DEFAULT_PRODUCTS);
+      const c = loadJSON(STORAGE_KEYS.coupons, null);
+      state.coupons = Array.isArray(c) ? c : structuredClone(DEFAULT_COUPONS);
+      state.orders = loadJSON(STORAGE_KEYS.orders, []);
+
+      applyStoreSettings();
+      renderCatalog();
+      renderCart();
+      renderAllOrderLists();
+      connectFirebaseIfConfigured();
+
+      const sidebar = $('left-sidebar');
+      const mainEl = $('topo');
+
+      function applySidebarVisibility(hidden) {
+        if (!sidebar || !mainEl) return;
+        if (hidden) {
+          sidebar.classList.remove('lg:flex');
+          sidebar.classList.add('hidden');
+          mainEl.classList.remove('lg:pl-52');
+        } else {
+          sidebar.classList.add('lg:flex');
+          mainEl.classList.add('lg:pl-52');
+        }
+      }
+
+      let sidebarHidden = localStorage.getItem(SIDEBAR_KEY) === '1';
+      applySidebarVisibility(sidebarHidden);
+
+      $('toggle-sidebar-btn').addEventListener('click', () => {
+        if (window.innerWidth < 1024) openSheet('mobile-menu-drawer');
+        else {
+          sidebarHidden = !sidebarHidden;
+          localStorage.setItem(SIDEBAR_KEY, sidebarHidden ? '1' : '0');
+          applySidebarVisibility(sidebarHidden);
+        }
+      });
+
+      const hideBtn = $('hide-sidebar-btn');
+      if (hideBtn) hideBtn.addEventListener('click', () => {
+        sidebarHidden = true;
+        localStorage.setItem(SIDEBAR_KEY, '1');
+        applySidebarVisibility(true);
+      });
+
+      try {
+        bc = new BroadcastChannel(BC_NAME);
+        bc.onmessage = (ev) => {
+          if (ev.data?.type === 'SYNC' || ev.data?.type === 'ORDER_UPDATED') {
+            state.settings = { ...DEFAULT_SETTINGS, ...(loadJSON(STORAGE_KEYS.settings, {}) || {}) };
+            state.products = loadJSON(STORAGE_KEYS.products, state.products);
+            state.coupons = loadJSON(STORAGE_KEYS.coupons, state.coupons);
+            state.orders = loadJSON(STORAGE_KEYS.orders, state.orders);
+            applyStoreSettings();
+            renderCatalog();
+            renderAllOrderLists();
+            const curCode = $('track-code-input').value.trim().toUpperCase();
+            if (curCode && $('track-modal').classList.contains('open')) {
+              const found = state.orders.find((o) => (o.code || '').toUpperCase() === curCode);
+              if (found) renderTrackingResult(found);
+            }
+          }
+        };
+      } catch (e) {}
+
+      // Upload de comprovante
+      $('co-receipt-file').addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+        if (isPdf && file.size > 700 * 1024) {
+          alert('O arquivo PDF é muito grande (máx. 700 KB). Envie uma foto/print do comprovante.');
+          e.target.value = '';
+          return;
+        }
+        try {
+          let dataUrl = '';
+          if (isPdf) {
+            dataUrl = await new Promise((resolve, reject) => {
+              const r = new FileReader();
+              r.onload = (ev) => resolve(ev.target.result);
+              r.onerror = reject;
+              r.readAsDataURL(file);
+            });
+          } else {
+            dataUrl = await compressReceiptImage(file, 950, 0.75);
+          }
+          state.receipt = { fileName: file.name, dataUrl, isPdf };
+          $('co-receipt-name').textContent = `✓ ${file.name}`;
+          $('co-receipt-preview').classList.remove('hidden');
+        } catch (err) {
+          alert('Não foi possível ler o arquivo. Tente novamente.');
+        }
+      });
+      $('co-receipt-clear').addEventListener('click', () => {
+        state.receipt = null;
+        $('co-receipt-file').value = '';
+        $('co-receipt-preview').classList.add('hidden');
+      });
+
+      // Modal de Motivo de Cancelamento
+      document.querySelectorAll('input[name="cancel_reason"]').forEach((radio) => {
+        radio.addEventListener('change', () => {
+          if (radio.value === 'OUTRO' && radio.checked) {
+            $('cr-other-text').classList.remove('hidden');
+            $('cr-other-text').focus();
+          } else {
+            $('cr-other-text').classList.add('hidden');
+          }
+        });
+      });
+      $('cr-close-btn').addEventListener('click', () => closeSheet('cancel-reason-modal'));
+      $('cr-cancel-btn').addEventListener('click', () => closeSheet('cancel-reason-modal'));
+      $('cr-confirm-btn').addEventListener('click', () => {
+        const selected = document.querySelector('input[name="cancel_reason"]:checked');
+        let reason = selected ? selected.value : 'Solicitado pelo cliente';
+        if (reason === 'OUTRO') {
+          const custom = $('cr-other-text').value.trim();
+          if (!custom) { alert('Por favor, escreva o motivo do cancelamento.'); $('cr-other-text').focus(); return; }
+          reason = custom;
+        }
+        if (state.cancelTargetCode) requestOrderCancel(state.cancelTargetCode, reason);
+      });
+
+      // Máscara automática de CEP + Busca ViaCEP
+      $('co-cep').addEventListener('input', async (e) => {
+        let digits = e.target.value.replace(/\D/g, '').slice(0, 8);
+        e.target.value = digits.length > 5 ? digits.slice(0, 5) + '-' + digits.slice(5) : digits;
+
+        const statusEl = $('co-cep-status');
+        if (digits.length < 8) { statusEl.classList.add('hidden'); return; }
+
+        statusEl.textContent = 'Buscando endereço...';
+        statusEl.className = 'text-[10px] font-bold mt-1 text-zinc-500';
+        statusEl.classList.remove('hidden');
+
+        try {
+          const res = await fetch(`https://viacep.com.br/ws/${digits}/json/`);
+          const data = await res.json();
+          if (data.erro) {
+            statusEl.textContent = 'CEP não encontrado.';
+            statusEl.className = 'text-[10px] font-bold mt-1 text-rose-600';
+            return;
+          }
+
+          $('co-street').value = data.logradouro || '';
+          $('co-bairro-text').value = data.bairro || '';
+          $('co-city').value = [data.localidade, data.uf].filter(Boolean).join(' - ');
+
+          if (data.bairro) {
+            const norm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+            const target = norm(data.bairro);
+            const nbhdList = state.settings.neighborhoods || DEFAULT_SETTINGS.neighborhoods;
+            const matchIdx = nbhdList.findIndex((n) => norm(n.name) === target || target.includes(norm(n.name)));
+            if (matchIdx >= 0) {
+              $('co-nbhd').value = String(matchIdx);
+              renderCheckoutTotals();
+            }
+          }
+
+          statusEl.textContent = '✓ Endereço preenchido automaticamente!';
+          statusEl.className = 'text-[10px] font-bold mt-1 text-emerald-700';
+          $('co-number').focus();
+        } catch (err) {
+          statusEl.textContent = 'Erro ao consultar CEP. Preencha manualmente.';
+          statusEl.className = 'text-[10px] font-bold mt-1 text-amber-600';
+        }
+      });
+
+      // Menu mobile e atalhos
+      $('mobile-menu-close').addEventListener('click', () => closeSheet('mobile-menu-drawer'));
+      document.querySelectorAll('.mob-nav-link').forEach((a) => a.addEventListener('click', () => closeSheet('mobile-menu-drawer')));
+
+      const openActive = () => { renderAllOrderLists(); closeSheet('mobile-menu-drawer'); openSheet('active-orders-modal'); };
+      const openFinished = () => { renderAllOrderLists(); closeSheet('mobile-menu-drawer'); openSheet('finished-orders-modal'); };
+      const openCanceled = () => { renderAllOrderLists(); closeSheet('mobile-menu-drawer'); openSheet('canceled-orders-modal'); };
+      const openCoupons = () => { renderCouponsList(); closeSheet('mobile-menu-drawer'); openSheet('coupons-modal'); };
+      const openTrack = () => {
+        const last = state.orders[0];
+        if (last) { $('track-code-input').value = last.code; renderTrackingResult(last); }
+        closeSheet('mobile-menu-drawer');
+        openSheet('track-modal');
+      };
+
+      $('side-cart-btn').addEventListener('click', () => openSheet('cart-drawer'));
+      $('mob-cart-btn').addEventListener('click', () => { closeSheet('mobile-menu-drawer'); openSheet('cart-drawer'); });
+      $('side-active-orders-btn').addEventListener('click', openActive);
+      $('mob-active-orders-btn').addEventListener('click', openActive);
+      $('active-orders-close-btn').addEventListener('click', () => closeSheet('active-orders-modal'));
+      $('side-finished-orders-btn').addEventListener('click', openFinished);
+      $('mob-finished-orders-btn').addEventListener('click', openFinished);
+      $('finished-orders-close-btn').addEventListener('click', () => closeSheet('finished-orders-modal'));
+      $('side-canceled-orders-btn').addEventListener('click', openCanceled);
+      $('mob-canceled-orders-btn').addEventListener('click', openCanceled);
+      $('canceled-orders-close-btn').addEventListener('click', () => closeSheet('canceled-orders-modal'));
+      $('side-coupons-btn').addEventListener('click', openCoupons);
+      $('mob-coupons-btn').addEventListener('click', openCoupons);
+      $('coupons-close-btn').addEventListener('click', () => closeSheet('coupons-modal'));
+      $('side-track-btn').addEventListener('click', openTrack);
+      $('mob-track-btn').addEventListener('click', openTrack);
+      $('hero-track-btn').addEventListener('click', openTrack);
+
+      $('sort-select').addEventListener('change', (e) => { state.sort = e.target.value; renderCatalog(); });
+      $('pm-close-btn').addEventListener('click', () => closeSheet('product-modal'));
+      $('pm-close-mobile').addEventListener('click', () => closeSheet('product-modal'));
+      $('pm-add-btn').addEventListener('click', () => {
+        const p = state.selectedProduct;
+        if (!p) return;
+        const sz = state.selectedSize || 'Único', col = state.selectedColor || 'Padrão';
+        const ex = state.cart.find((i) => i.id === p.id && i.size === sz && i.color === col);
+        if (ex) ex.qty += 1; else state.cart.push({ id: p.id, name: p.name, size: sz, color: col, unitPrice: effPrice(p), qty: 1 });
+        renderCart(); closeSheet('product-modal'); openSheet('cart-drawer');
+      });
+
+      $('open-cart-btn').addEventListener('click', () => openSheet('cart-drawer'));
+      $('cart-close-btn').addEventListener('click', () => closeSheet('cart-drawer'));
+      $('open-checkout-btn').addEventListener('click', () => { if (!state.cart.length) return; closeSheet('cart-drawer'); renderCheckoutTotals(); openSheet('checkout-modal'); });
+      $('checkout-close-btn').addEventListener('click', () => closeSheet('checkout-modal'));
+      $('track-close-btn').addEventListener('click', () => closeSheet('track-modal'));
+      $('track-search-btn').addEventListener('click', () => {
+        const code = $('track-code-input').value.trim().toUpperCase();
+        renderTrackingResult(state.orders.find((o) => (o.code || '').toUpperCase() === code));
+      });
+
+      $('apply-coupon-btn').addEventListener('click', () => {
+        const code = $('coupon-input').value.trim().toUpperCase();
+        const found = state.coupons.find((x) => x.code.toUpperCase() === code && x.active !== false);
+        const fb = $('coupon-feedback');
+        if (found) { state.appliedCoupon = found; fb.textContent = `Cupom ${found.code} aplicado!`; fb.className = 'text-[11px] font-bold text-emerald-700'; fb.classList.remove('hidden'); }
+        else { state.appliedCoupon = null; fb.textContent = 'Cupom inválido ou inativo.'; fb.className = 'text-[11px] font-bold text-rose-600'; fb.classList.remove('hidden'); }
+        renderCheckoutTotals();
+      });
+
+      document.querySelectorAll('.pay-tab').forEach((btn) => btn.addEventListener('click', () => {
+        state.payMethod = btn.getAttribute('data-pay');
+        document.querySelectorAll('.pay-tab').forEach((b) => b.className = 'pay-tab py-2.5 rounded-xl border-2 border-zinc-200 font-extrabold');
+        btn.className = 'pay-tab py-2.5 rounded-xl border-2 accent-border bg-brand-blush accent-text font-extrabold';
+        renderCheckoutTotals();
+      }));
+      $('co-nbhd').addEventListener('change', renderCheckoutTotals);
+
+      $('co-submit-btn').addEventListener('click', () => {
+        const name = $('co-name').value.trim();
+        const phone = $('co-phone').value.trim();
+        const cep = $('co-cep').value.trim();
+        const number = $('co-number').value.trim();
+        const street = $('co-street').value.trim();
+        const bairroText = $('co-bairro-text').value.trim();
+        const cityState = $('co-city').value.trim();
+        if (!name || !phone || cep.replace(/\D/g, '').length < 8 || !state.cart.length) {
+          alert('Preencha nome, WhatsApp e um CEP válido (8 dígitos).');
+          return;
+        }
+        const t = calcCartTotals(), now = Date.now();
+        const order = {
+          id: 'ord_' + now, code: 'DL-' + String(Math.floor(1000 + Math.random() * 9000)),
+          createdAt: now, customerName: name, customerPhone: phone,
+          address: {
+            neighborhood: t.nbhd?.name || bairroText || 'Aracaju',
+            street,
+            cityState,
+            cep,
+            number
+          },
+          eta: t.nbhd?.eta || 'Hoje / Em breve',
+          items: state.cart.map((i) => ({ ...i })),
+          couponCode: state.appliedCoupon ? state.appliedCoupon.code : '',
+          couponDiscount: Number((t.couponDisc + t.pixDisc).toFixed(2)),
+          paymentMethod: state.payMethod, paymentStatus: 'Aguardando',
+          receiptFileName: state.receipt ? state.receipt.fileName : '',
+          receiptDataUrl: state.receipt ? state.receipt.dataUrl : '',
+          receiptIsPdf: state.receipt ? state.receipt.isPdf : false,
+          status: 'Novo', statusHistory: { Novo: now },
+          total: Number(t.total.toFixed(2))
+        };
+        state.orders.unshift(order);
+        saveJSON(STORAGE_KEYS.orders, state.orders);
+        syncOrderToCloud(order);
+        if (bc) bc.postMessage({ type: 'NEW_ORDER', code: order.code, ts: now });
+        state.cart = [];
+        state.appliedCoupon = null;
+        state.receipt = null;
+        $('co-receipt-file').value = '';
+        $('co-receipt-preview').classList.add('hidden');
+        renderCart();
+        renderAllOrderLists();
+        closeSheet('checkout-modal');
+        $('track-code-input').value = order.code;
+        renderTrackingResult(order);
+        openSheet('track-modal');
+      });
+    });
+  </script>
+</body>
+</html>
